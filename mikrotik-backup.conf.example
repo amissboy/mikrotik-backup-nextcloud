@@ -1,0 +1,26 @@
+# /etc/mikrotik-backup.conf   (chmod 600 - it contains the Nextcloud app password)
+
+# One router per line:  name  host  [ssh-port]  [user]
+ROUTERS="
+core-router   192.168.88.1   22     backup
+branch-1      10.10.1.1      2222   backup
+# chr-dc      203.0.113.10   22     backup
+"
+
+# Nextcloud: create an app password in  Settings > Security > Devices & sessions
+NC_URL="https://cloud.example.com"
+NC_USER="your-user"
+NC_APP_PASSWORD="xxxxx-xxxxx-xxxxx-xxxxx-xxxxx"
+NC_DIR="MikroTik"
+
+LOCAL_DIR="/var/backups/mikrotik"
+KEEP_DAYS=30
+SSH_KEY="/root/.ssh/id_ed25519"
+
+# RouterOS v7 hides passwords/keys in exports by default. To include them (full restore,
+# but secrets end up in the backup) use:  EXPORT_CMD="/export terse show-sensitive"
+EXPORT_CMD="/export terse"
+
+# Encrypted binary backup in addition to the text export (yes/no)
+BINARY_BACKUP=no
+BACKUP_PASSWORD=""
