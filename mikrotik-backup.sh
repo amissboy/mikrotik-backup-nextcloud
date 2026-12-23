@@ -84,10 +84,13 @@ while read -r name host port user; do
 
   if (( changed )); then
     cp "$tmp" "$dir/${name}_${STAMP}.rsc"
-    cp "$tmp" "$dir/last.rsc"
     if (( ! DRY_RUN )); then dav_mkdir "$NC_DIR/$name" || { FAILED=1; rm -f "$tmp"; continue; }; fi
     if dav_put "$dir/${name}_${STAMP}.rsc" "$NC_DIR/$name/${name}_${STAMP}.rsc"; then
-      log "  config changed -> uploaded ${name}_${STAMP}.rsc"
+      # Remember this version only after a real upload, so a failed upload is retried on the next run.
+      if (( ! DRY_RUN )); then
+        cp "$tmp" "$dir/last.rsc"
+        log "  config changed -> uploaded ${name}_${STAMP}.rsc"
+      fi
     else
       log "  ERROR: upload failed"; FAILED=1
     fi
